@@ -227,7 +227,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
   </div>
 </section>
 
-<footer>Alina Iuga · versión 02/12 · 13:35</footer>
+<footer>Alina Iuga · versión 15/12 · 18:55</footer>
 </div>
 
 <script id="core">
@@ -243,7 +243,7 @@ const LEVELS = {
   PET:{ header:'NIVEL PET FOR SCHOOLS (B1)',       pass:{reading:7.2,writing:6.0,listening:7.2,total:6.0}, file:'PET' }
 };
 const REC_MIN = 6.2, LIMIT_MIN = 6.0;
-const INC_TEXT = 'Prueba no realizada. No hizo esta parte del examen al no asistir a la sesión correspondiente, por lo que no es posible valorar su rendimiento en esta destreza ni calcular una media global ajustada al criterio oficial de Cambridge.';
+const INC_TEXT = 'No hizo esta prueba, así que no se puede valorar esta destreza.';
 
 const fmt = x => (Math.round(x*10+1e-9)/10).toFixed(1).replace('.',',');
 const r1  = x => Math.round(x*10+1e-9)/10;
@@ -313,66 +313,98 @@ function rowsToStudents(rows){
   return out;
 }
 
-/* Comentarios por destreza y banda: d = cómo va, a = consejo (se combinan) */
-const HIGH_A=['Debe seguir así.','Le animamos a mantener este nivel con práctica regular.','Es un buen punto de apoyo para el resto del examen.','Solo necesita mantener la práctica para conservar este resultado.'];
+/* Comentarios por destreza y banda: 4 versiones breves por caso (se reparten entre alumnas; ↻ cambia la versión) */
+const ONE=a=>({d:a,a:['']});
 const BANK = {
   reading:{
-    low:{d:['Tiene dificultades importantes para comprender los textos, tanto la idea global como la información específica.','Le cuesta seguir el hilo de los textos y localizar la información que piden las preguntas.','Su comprensión lectora está todavía lejos del nivel exigido: falla tanto en las preguntas generales como en las de detalle.','Muestra bastantes dificultades en la lectura, sobre todo en los textos largos y en las preguntas que exigen leer con detalle.'],
-         a:['Le conviene leer a diario textos breves en inglés y practicar las seis partes del Reading con el tiempo controlado.','Le recomendamos leer un poco cada día (artículos, relatos graduados) y hacer prácticas de examen con regularidad.','Debe dedicar tiempo cada semana a la lectura en inglés y practicar localizando en el texto la evidence (prueba) de cada respuesta.','Le ayudará mucho leer en inglés de forma habitual y repasar en clase por qué cada respuesta es la correcta.']},
-    near:{d:['Se queda cerca del aprobado: entiende la idea general, pero falla en las preguntas que exigen leer con detalle.','Está a poca distancia del aprobado. Comprende el sentido general de los textos, aunque pierde puntos en las preguntas de inferencia.','Roza el aprobado. Localiza la información principal, pero le cuestan las preguntas sobre las opiniones y la intención del autor.','Le falta poco para aprobar: sigue bien los textos, pero comete errores en las preguntas más finas.'],
-          a:['Debe practicar localizando en el texto la evidence (prueba) de cada respuesta.','Le conviene leer las opciones con más calma y descartar las que no se apoyan en el texto.','Con práctica regular de las Parts 3 y 5 puede superar el aprobado.','Le recomendamos trabajar especialmente las preguntas de inference (deducción) y controlar mejor el tiempo.']},
-    pass:{d:['Comprende bien la idea general y localiza la información principal.','Buena comprensión lectora: sigue los textos sin dificultad y responde bien a la mayoría de las preguntas.','Lee con seguridad y entiende tanto el sentido general como buena parte de los detalles.','Supera el aprobado con una comprensión lectora sólida.'],
-          a:['Para afianzar el resultado, debe seguir trabajando las preguntas de inferencia y la gestión del tiempo.','Le conviene seguir leyendo en inglés con regularidad para ganar velocidad.','Puede mejorar aún más prestando atención a las preguntas sobre la opinión y la intención del autor.','Debe mantener la práctica para que este resultado sea estable el día del examen.']},
-    high:{d:['Muy buena comprensión lectora: entiende tanto la idea global como los detalles y las opiniones de los textos.','Excelente resultado: lee con soltura y responde con precisión incluso a las preguntas más difíciles.','Destaca en Reading: comprende los textos con facilidad y capta los matices.','Su comprensión lectora es uno de sus puntos fuertes.'],a:HIGH_A}
+    low: ONE(['La lectura es su punto débil: no capta bien ni el sentido general ni los detalles. Necesita leer en inglés a diario.',
+              'Comprensión lectora insuficiente. Le vendría bien leer textos cortos cada día y practicar con modelos de examen.',
+              'Se pierde en los textos y falla preguntas clave. Debe reforzar la lectura con práctica semanal.',
+              'Resultado bajo en Reading. Leer más en inglés fuera del aula marcará la diferencia.']),
+    near:ONE(['Muy cerca del aprobado. Entiende lo esencial, pero le falta precisión en las preguntas de detalle.',
+              'Le faltan pocos puntos. Leer cada opción con más atención le dará el aprobado.',
+              'A un paso del aprobado. Debe justificar cada respuesta con lo que dice el texto.',
+              'Rozando el aprobado. Con algo más de práctica y mejor control del tiempo lo conseguirá.']),
+    pass:ONE(['Lee con buen criterio. Seguir practicando le dará más agilidad.',
+              'Comprende los textos con claridad. Puede pulir las preguntas sobre la intención del autor.',
+              'Resultado positivo y fiable. Conviene mantener el hábito de lectura.',
+              'Lectura correcta y segura. Practicar con tiempo limitado afianzará la nota.']),
+    high:ONE(['Reading sobresaliente: entiende los textos a fondo, matices incluidos.',
+              'Resultado brillante en lectura. Es una de sus fortalezas.',
+              'Lee con gran facilidad y precisión. ¡Enhorabuena!',
+              'Excelente comprensión lectora. Solo tiene que mantener el nivel.'])
   },
   uoe:{
-    low:{d:['Presenta carencias en gramática y vocabulario, especialmente en phrasal verbs (verbos con partícula), collocations (combinaciones de palabras) y word formation (formación de palabras).','Tiene dificultades en las cuatro partes de Use of English, sobre todo en word formation (formación de palabras) y key word transformations (transformación de frases).','Su gramática y su vocabulario están todavía por debajo del nivel exigido, y es una parte del examen en la que pierde muchos puntos.','Le falta base en vocabulario y estructuras del nivel: falla a menudo en collocations (combinaciones de palabras) y en las preposiciones.'],
-         a:['Es una destreza que debe reforzar: le recomendamos repasar vocabulario a diario y hacer ejercicios de las cuatro partes cada semana.','Le conviene llevar una libreta de vocabulario y repasar los phrasal verbs (verbos con partícula) más frecuentes.','Debe practicar cada semana con ejercicios de examen y repasar los errores que comete en clase.','Le ayudará estudiar el vocabulario por temas y practicar la formación de palabras con prefijos y sufijos.']},
-    near:{d:['Se queda a poca distancia del aprobado: conoce la gramática del nivel, pero comete errores en collocations (combinaciones de palabras).','Está cerca de aprobar. Resuelve bien las partes de gramática, pero pierde puntos en word formation (formación de palabras).','Roza el aprobado. Tiene una base gramatical aceptable, aunque le cuestan las key word transformations (transformación de frases).','Le falta poco para aprobar: el problema principal está en el vocabulario y en las fixed expressions (expresiones fijas).'],
-          a:['Con práctica semanal de estas partes puede superar el aprobado.','Le recomendamos repasar listas de phrasal verbs (verbos con partícula) y collocations (combinaciones de palabras).','Debe practicar las transformaciones de frases fijándose en la estructura que exige cada palabra clave.','Le conviene repasar los prefijos y sufijos más habituales.']},
-    pass:{d:['Buen dominio de la gramática y el vocabulario del nivel.','Maneja con seguridad las estructuras del nivel y comete pocos errores.','Supera el aprobado con un buen conocimiento de la gramática y el vocabulario.','Resuelve bien las cuatro partes de Use of English.'],
-          a:['Debe seguir ampliando vocabulario, sobre todo phrasal verbs (verbos con partícula) y fixed expressions (expresiones fijas).','Puede mejorar trabajando las key word transformations (transformación de frases), que son las más exigentes.','Le conviene seguir repasando word formation (formación de palabras) para afianzar el resultado.','Debe mantener la práctica semanal para consolidar este nivel.']},
-    high:{d:['Excelente dominio de la gramática y el vocabulario del nivel, con muy pocos errores.','Destaca en Use of English: resuelve con precisión incluso las preguntas más difíciles.','Muy buen resultado, con un vocabulario amplio y una gramática sólida.','Use of English es uno de sus puntos fuertes.'],a:HIGH_A}
+    low: ONE(['Gramática y vocabulario por debajo del nivel. Le ayudará repasar vocabulario a diario.',
+              'Pierde muchos puntos en esta parte. Necesita estudiar léxico y estructuras de forma constante.',
+              'Base gramatical todavía insuficiente. Hacer ejercicios cada semana y repasar sus errores es clave.',
+              'Es su parte pendiente, sobre todo los phrasal verbs y la formación de palabras.']),
+    near:ONE(['Cerca del aprobado. Falla en combinaciones de palabras; repasarlas le dará el empujón.',
+              'Le faltan pocos puntos. La gramática va bien; el vocabulario necesita refuerzo.',
+              'A poca distancia del aprobado. Las transformaciones de frases son su punto flojo.',
+              'Le falta muy poco. Repasar prefijos, sufijos y expresiones fijas marcará la diferencia.']),
+    pass:ONE(['Maneja bien la gramática. Ampliar vocabulario le permitirá subir.',
+              'Buen nivel de gramática y léxico. Puede afinar las transformaciones de frases.',
+              'Resultado sólido. Conviene seguir sumando phrasal verbs a su repertorio.',
+              'Parte correcta y fiable. A mantener con práctica regular.']),
+    high:ONE(['Excelente, casi sin errores.',
+              'Domina la gramática y el vocabulario del nivel. ¡Muy bien!',
+              'Resultado sobresaliente: precisión y vocabulario amplio.',
+              'Una de sus mejores partes. ¡Enhorabuena!'])
   },
   writing:{
-    low:{d:['Sus textos todavía no alcanzan el nivel exigido: les falta desarrollo de las ideas y organización en párrafos.','Tiene dificultades para escribir textos completos y bien organizados, y comete bastantes errores de gramática.','Sus writings son todavía demasiado sencillos para el nivel, con poca variedad de vocabulario y de estructuras.','Le cuesta responder a todos los puntos de la tarea y organizar las ideas con claridad.'],
-         a:['Le conviene escribir un texto a la semana y revisarlo a partir de las correcciones de clase.','Le recomendamos estudiar los modelos de clase y planificar cada texto antes de empezar a escribir.','Debe repasar la estructura de cada tipo de texto (email, article, story) y practicar con regularidad.','Le ayudará hacer un pequeño esquema antes de escribir y repasar sus errores más frecuentes.']},
-    near:{d:['Se acerca al nivel exigido. Organiza el texto de forma adecuada, pero necesita desarrollar más las ideas.','Está cerca del aprobado: sus textos se entienden bien, aunque el vocabulario es todavía algo limitado.','Roza el aprobado. Responde a la tarea, pero le faltan linkers (conectores) y estructuras más variadas.','Le falta poco para aprobar: escribe con claridad, pero comete errores que le restan puntos.'],
-          a:['Debe usar un vocabulario y unos linkers (conectores) más variados.','Le conviene explicar cada idea con razones y ejemplos.','Le recomendamos revisar siempre el texto al final para corregir errores.','Debe cuidar el register (registro formal o informal) según el tipo de texto.']},
-    pass:{d:['Escribe textos bien organizados y adecuados a la tarea.','Buen nivel de expresión escrita: textos claros y con las ideas bien desarrolladas.','Supera el aprobado con writings correctos y bien estructurados.','Responde bien a las tareas y organiza sus textos con claridad.'],
-          a:['Puede mejorar ampliando el vocabulario y cuidando el register (registro formal o informal).','Le conviene usar estructuras más complejas para subir la nota.','Debe seguir practicando los distintos tipos de texto de la Part 2.','Puede ganar precisión gramatical revisando sus textos antes de entregarlos.']},
-    high:{d:['Muy buen nivel de expresión escrita: textos claros, bien desarrollados y con un vocabulario variado.','Destaca en Writing: escribe con soltura, precisión y un registro adecuado.','Excelente resultado, con textos bien organizados y ricos en vocabulario.','Writing es uno de sus puntos fuertes.'],a:HIGH_A}
+    low: ONE(['Sus textos aún no llegan al nivel: poco desarrollo y bastantes errores. Debe escribir con más frecuencia.',
+              'Expresión escrita floja. Planificar antes de escribir y seguir los modelos de clase le ayudará.',
+              'Le cuesta cubrir toda la tarea y ordenar las ideas. Lo ideal sería un texto semanal corregido.',
+              'Writing por debajo del nivel. Necesita más vocabulario y estructuras.']),
+    near:ONE(['Cerca del aprobado. Sus textos se entienden, pero le falta desarrollar cada idea.',
+              'Le faltan pocos puntos. Más variedad de conectores y vocabulario le darían el aprobado.',
+              'A un paso del aprobado. Revisar el texto al final evitaría errores que le restan.',
+              'Rozando el aprobado. Debe ajustar el registro al tipo de texto.']),
+    pass:ONE(['Escribe con orden y claridad. Puede enriquecer el vocabulario.',
+              'Textos completos y bien estructurados.',
+              'Resultado positivo. Usar estructuras más complejas le subiría la nota.',
+              'Escribe de forma correcta y adecuada a la tarea. ¡A seguir así!']),
+    high:ONE(['Writing excelente: claro, rico y preciso.',
+              'Escribe con gran soltura y un registro muy adecuado.',
+              'Textos sobresalientes, bien organizados y variados.',
+              'Una de sus fortalezas. ¡Enhorabuena!'])
   },
   listening:{
-    low:{d:['Tiene dificultades para seguir las grabaciones y captar información específica.','Le cuesta entender el inglés hablado a velocidad normal, sobre todo en las grabaciones largas.','Su comprensión auditiva está todavía lejos del nivel exigido y pierde información importante.','Muestra bastantes dificultades en el Listening, tanto en la idea general como en los detalles.'],
-         a:['Le recomendamos escuchar inglés a diario (podcasts o series con subtítulos en inglés).','Le conviene practicar las cuatro partes del Listening con regularidad.','Debe acostumbrarse a escuchar inglés fuera de clase, aunque sean unos minutos al día.','Le ayudará volver a escuchar las grabaciones de clase leyendo la transcripción.']},
-    near:{d:['Está cerca del aprobado. Entiende la idea general, pero pierde detalles importantes.','Roza el aprobado: sigue bien las grabaciones, aunque falla en las preguntas de detalle.','Le falta poco para aprobar. Comprende el sentido general, pero se despista con las respuestas trampa.','Se queda a poca distancia del aprobado, sobre todo por las partes de opción múltiple.'],
-          a:['Debe practicar leyendo las preguntas antes de escuchar y anotando palabras clave.','Le conviene escuchar inglés con más frecuencia para ganar agilidad.','Le recomendamos prestar atención a las palabras que cambian el sentido de la respuesta.','Con práctica regular puede superar el aprobado.']},
-    pass:{d:['Buena comprensión auditiva: sigue las grabaciones y capta la información principal.','Supera el aprobado y entiende bien las grabaciones.','Comprende con seguridad el inglés hablado del nivel.','Buen resultado en Listening, con pocos errores.'],
-          a:['Debe seguir escuchando inglés con regularidad para afianzar el resultado.','Puede mejorar prestando atención a los detalles y a las respuestas trampa.','Le conviene practicar con acentos variados.','Debe mantener la práctica para consolidar este nivel.']},
-    high:{d:['Excelente comprensión auditiva, tanto de la idea general como de los detalles.','Destaca en Listening: entiende las grabaciones con facilidad.','Muy buen resultado, con una comprensión auditiva muy sólida.','Listening es uno de sus puntos fuertes.'],a:HIGH_A}
+    low: ONE(['Le cuesta seguir los audios y pierde información clave. Escuchar inglés a diario le ayudará.',
+              'Comprensión auditiva baja. Podcasts o series en inglés serían un buen entrenamiento.',
+              'Todavía insuficiente. Necesita practicar con regularidad con audios de examen.',
+              'Pierde el hilo en las grabaciones. Unos minutos diarios de escucha marcarán la diferencia.']),
+    near:ONE(['Cerca del aprobado. Capta la idea general, pero se le escapan detalles.',
+              'Le faltan pocos puntos. Leer las preguntas antes de escuchar le ayudará mucho.',
+              'A un paso del aprobado. Cae en algunas respuestas trampa.',
+              'Rozando el aprobado. Escuchar más inglés fuera de clase le dará agilidad.']),
+    pass:ONE(['Entiende bien los audios. Puede afinar los detalles.',
+              'Buen resultado, con pocos fallos.',
+              'Comprensión auditiva fiable. Escuchar acentos variados la reforzará.',
+              'Resultado positivo. A mantener con práctica habitual.']),
+    high:ONE(['Listening excelente: lo entiende prácticamente todo.',
+              'Comprensión auditiva sobresaliente.',
+              'Sigue los audios con total soltura. ¡Muy bien!',
+              'Una de sus fortalezas. ¡Enhorabuena!'])
   }
 };
-const SP_TOP_A=['Debe seguir así.','Puede afinar la precisión gramatical para subir aún más.','Le animamos a seguir participando activamente en clase.'];
 const SPEAK = {
-  'BAJO':{d:['Le cuesta expresarse con fluidez y desarrollar sus respuestas.','Se expresa con mucha dificultad y con respuestas muy breves.','Le falta seguridad al hablar y a menudo se queda en blanco.'],
-          a:['Debe aprovechar las prácticas orales de clase y hablar en inglés siempre que pueda.','Le conviene practicar en voz alta las preguntas típicas de la prueba oral.','Le ayudará preparar vocabulario sobre temas habituales (estudios, tiempo libre, viajes).']},
-  'BAJO-MEDIO':{d:['Se comunica, pero con respuestas cortas y poca fluidez.','Se hace entender, aunque le cuesta desarrollar las ideas.','Responde a lo que se le pregunta, pero de forma muy breve.'],
-          a:['Debe practicar ampliando sus respuestas con razones y ejemplos.','Le conviene ganar seguridad participando más en las actividades orales.','Le recomendamos practicar la descripción de fotos de la Part 2.']},
-  'MEDIO':{d:['Se comunica de forma adecuada.','Se expresa con corrección y sin grandes dificultades.','Participa bien y mantiene la conversación.'],
-          a:['Puede ganar fluidez y precisión practicando las cuatro partes de la prueba oral.','Le conviene ampliar el vocabulario para dar respuestas más ricas.','Debe trabajar la interacción con su pareja en la Part 3.']},
-  'MEDIO-ALTO':{d:['Buena expresión oral, con fluidez y un vocabulario adecuado al nivel.','Se expresa con soltura y desarrolla bien sus ideas.','Habla con seguridad e interactúa bien con su pareja.'],a:SP_TOP_A},
-  'MUY ALTO':{d:['Excelente expresión oral: se expresa con gran fluidez, seguridad y un vocabulario muy rico.','Destaca claramente en Speaking: habla con naturalidad y precisión.','Su nivel oral está por encima del exigido, con respuestas muy desarrolladas.'],a:SP_TOP_A},
-  'ALTO':{d:['Excelente expresión oral: se expresa con fluidez, seguridad y un vocabulario variado.','Destaca en Speaking por su fluidez y su riqueza de vocabulario.','Muy buen nivel oral, con respuestas desarrolladas y naturales.'],a:SP_TOP_A}
+  'BAJO':ONE(['Le cuesta mucho expresarse. Debe hablar en inglés siempre que pueda.','Respuestas muy breves y con poca seguridad. Necesita más práctica oral.','Expresión oral por debajo del nivel. Ensayar en voz alta le ayudará.','Se bloquea al hablar. Preparar vocabulario de temas habituales le dará confianza.']),
+  'BAJO-MEDIO':ONE(['Se comunica, pero de forma breve. Debe alargar sus respuestas con ejemplos.','Se hace entender con esfuerzo. Participar más en clase le dará fluidez.','Responde lo justo. Necesita desarrollar más sus ideas.','Le falta soltura. Practicar las tareas de examen le ayudará.']),
+  'MEDIO':ONE(['Se comunica correctamente. Puede ganar fluidez.','Nivel adecuado. Ampliar vocabulario enriquecería sus respuestas.','Habla con corrección. Debe interactuar más con su pareja.','Nivel oral correcto, con margen para ganar fluidez.']),
+  'MEDIO-ALTO':ONE(['Habla con fluidez y buen vocabulario.','Se expresa con soltura.','Se comunica con seguridad e interactúa bien.','Expresión oral sólida y natural.']),
+  'ALTO':ONE(['Muy buen nivel: fluido y preciso.','Se expresa con mucha soltura y vocabulario variado.','Nivel oral alto. ¡Muy bien!','Habla con naturalidad y seguridad.']),
+  'MUY ALTO':ONE(['Excelente, por encima del nivel exigido.','Se expresa con gran fluidez y riqueza.','Nivel oral sobresaliente. ¡Enhorabuena!','Habla con total naturalidad y precisión.'])
 };
 const ATT = {
-  'REGULARMENTE':['constante',['Asiste a clase con regularidad, lo que favorece la continuidad de su preparación.','No falta a clase y aprovecha bien las sesiones de preparación.','Su asistencia es muy regular, algo fundamental para preparar el examen.']],
-  'NO SIEMPRE':['irregular',['No asiste a clase con regularidad, lo que afecta a la continuidad de su preparación.','Falta a clase con cierta frecuencia y pierde parte de la práctica.','Su asistencia es irregular; es importante que venga a todas las clases antes del examen.']]
+  'REGULARMENTE':['constante',['No falta a clase.','Asiste con regularidad.','Viene a todas las clases.','Su asistencia favorece su preparación.']],
+  'NO SIEMPRE':['irregular',['Debe venir a todas las clases.','Falta con frecuencia y pierde práctica.','Su asistencia debe mejorar.','Las faltas afectan a su preparación.']]
 };
 const CW = {
-  'REGULAR':['regular',['Debe implicarse más en clase y hacer las tareas con constancia.','Necesita trabajar con más regularidad y entregar las tareas.','Su actitud en clase debe mejorar: le falta constancia en el trabajo.']],
-  'BUENA':['buena',['Trabaja bien en clase y muestra interés por mejorar.','Tiene una buena actitud y cumple con las tareas.','Participa en clase y trabaja de forma adecuada.']],
-  'MUY BUENA':['muy buena',['Muestra una actitud muy positiva, participa y trabaja con constancia.','Es muy trabajadora y participa activamente en clase.','Su actitud es excelente: constante, participativa y con ganas de mejorar.']]
+  'REGULAR':['regular',['Debe implicarse más y ser constante con las tareas.','Le falta constancia en el trabajo.','Necesita mejorar su actitud en clase.','Debe trabajar con más regularidad.']],
+  'BUENA':['buena',['Buena actitud y buen trabajo.','Trabaja bien y cumple con las tareas.','Muestra interés y participa.','Actitud positiva en clase.']],
+  'MUY BUENA':['muy buena',['Actitud excelente: constante y participativa.','Muy trabajadora e implicada.','Participa activamente y trabaja con constancia.','Actitud ejemplar.']]
 };
 const REC_TXT=['Su media ({m}) y sus resultados por destreza indican que puede presentarse al examen oficial con buenas perspectivas, siempre que mantenga el ritmo de trabajo.','Con una media de {m}, está preparada para presentarse al examen oficial con buenas perspectivas si sigue trabajando como hasta ahora.','Sus resultados (media de {m}) muestran un nivel adecuado para presentarse al examen oficial con buenas perspectivas, siempre que no baje el ritmo.'];
 const NO_END=['Le recomendamos seguir preparándose y valorar la convocatoria más adelante.','Con más preparación podrá presentarse en una convocatoria posterior.','Es preferible que siga trabajando y se presente cuando tenga todas las destrezas consolidadas.'];
@@ -386,7 +418,7 @@ function evaluate(st, level, ctx={}){
   const offs=ctx.offs||{};
   const seed=[ctx.teacher||'',st.cls,st.num,st.name,SKILLS.map(s=>st.grades[s.k]).join(',')].join('|');
   const one=(key,arr)=>arr[(hash(seed+key)+(offs[key]||0))%arr.length];
-  const two=(key,D,A)=>{ const n=D.length*A.length, idx=(hash(seed+key)+(offs[key]||0)*7)%n; return D[idx%D.length]+' '+A[Math.floor(idx/D.length)]; };
+  const two=(key,D,A)=>{ const n=D.length*A.length, idx=(hash(seed+key)+(offs[key]||0)*7)%n; return (D[idx%D.length]+' '+A[Math.floor(idx/D.length)]).trim(); };
   const warnings=[];
   const done=SKILLS.filter(s=>typeof st.grades[s.k]==='number');
   const inc =SKILLS.filter(s=>st.grades[s.k]==='INC');
@@ -408,7 +440,7 @@ function evaluate(st, level, ctx={}){
   const pl=(n,a,b)=>n.length>1?b:a;
   if(inc.length){
     rec='lim'; resText='PRUEBA NO REALIZADA'; recAlt=false;
-    recWhy='No realizó '+list(inc.map(s=>s.name))+'. Debe recuperar la práctica de '+pl(inc,'esa parte','esas partes')+' para poder valorar su nivel completo.';
+    recWhy='No realizó '+list(inc.map(s=>s.name))+'. Debe recuperar la práctica de '+pl(inc,'esa parte','esas partes')+'.';
     if(failNames.length) recWhy+=' Además, debe reforzar '+list(failNames)+'.';
   } else if(mean===null){
     rec='lim'; resText='—'; recAlt=false; recWhy='';
@@ -417,16 +449,12 @@ function evaluate(st, level, ctx={}){
     rec = ok?'rec':'no'; resText = ok?'APROBADO':'SUSPENSO';
     if(failNames.length){
       const L=list(failNames);
-      recWhy=one('mej',['Debe reforzar especialmente '+L+' para alcanzar el nivel exigido en todas las destrezas.',
-        'Su prioridad debe ser mejorar '+L+', '+pl(failNames,'que todavía está','que todavía están')+' por debajo del aprobado.',
-        'Le recomendamos centrar su trabajo en '+L+' durante las próximas semanas.']);
-      if(mean<P.total) recWhy+=' También necesita subir su nota global con práctica regular de todas las partes del examen.';
+      recWhy=one('mej',['Debe reforzar '+L+'.','Prioridad: '+L+'.','Tiene que centrarse en '+L+'.','Le queda trabajo en '+L+'.']);
+      if(mean<P.total) recWhy+=' Además, necesita subir la media.';
     } else {
       const w=done.slice().sort((a,b)=>(st.grades[a.k]/P[a.k])-(st.grades[b.k]/P[b.k]))[0].name;
-      recWhy=one('mej',['Para consolidar su nivel, le conviene seguir trabajando especialmente '+w+', su destreza con la nota más baja.',
-        'Va por buen camino. Su margen de mejora está sobre todo en '+w+'.',
-        'Debe mantener el ritmo de trabajo y prestar especial atención a '+w+'.']);
-      if(mean<P.total+0.2) recWhy+=' Está cerca del límite del aprobado, por lo que no debe bajar el ritmo.';
+      recWhy=one('mej',['Margen de mejora: '+w+'.','Para consolidar, conviene trabajar '+w+'.','Su punto a pulir es '+w+'.','Puede seguir mejorando en '+w+'.']);
+      if(mean<P.total+0.2) recWhy+=' Está justo en el límite: no debe bajar el ritmo.';
     }
   }
   const recLabel='Aspectos a mejorar:';

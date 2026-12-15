@@ -227,7 +227,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
   </div>
 </section>
 
-<footer>Alina Iuga · versión 15/12 · 18:55</footer>
+<footer>Alina Iuga · versión 15/12 · 19:10</footer>
 </div>
 
 <script id="core">
@@ -317,16 +317,16 @@ function rowsToStudents(rows){
 const ONE=a=>({d:a,a:['']});
 const BANK = {
   reading:{
-    low: ONE(['La lectura es su punto débil: no capta bien ni el sentido general ni los detalles. Necesita leer en inglés a diario.',
-              'Comprensión lectora insuficiente. Le vendría bien leer textos cortos cada día y practicar con modelos de examen.',
-              'Se pierde en los textos y falla preguntas clave. Debe reforzar la lectura con práctica semanal.',
+    low: ONE(['La lectura es su punto débil: falla en sentido general y detalles. Debe leer a diario.',
+              'Comprensión lectora insuficiente. Le vendría bien leer textos cortos cada día.',
+              'Se pierde en los textos y falla preguntas clave. Necesita práctica semanal.',
               'Resultado bajo en Reading. Leer más en inglés fuera del aula marcará la diferencia.']),
-    near:ONE(['Muy cerca del aprobado. Entiende lo esencial, pero le falta precisión en las preguntas de detalle.',
+    near:ONE(['Muy cerca del aprobado. Entiende lo esencial, pero falla en los detalles.',
               'Le faltan pocos puntos. Leer cada opción con más atención le dará el aprobado.',
               'A un paso del aprobado. Debe justificar cada respuesta con lo que dice el texto.',
               'Rozando el aprobado. Con algo más de práctica y mejor control del tiempo lo conseguirá.']),
     pass:ONE(['Lee con buen criterio. Seguir practicando le dará más agilidad.',
-              'Comprende los textos con claridad. Puede pulir las preguntas sobre la intención del autor.',
+              'Comprende los textos con claridad. Puede pulir las preguntas de opinión.',
               'Resultado positivo y fiable. Conviene mantener el hábito de lectura.',
               'Lectura correcta y segura. Practicar con tiempo limitado afianzará la nota.']),
     high:ONE(['Reading sobresaliente: entiende los textos a fondo, matices incluidos.',
@@ -336,8 +336,8 @@ const BANK = {
   },
   uoe:{
     low: ONE(['Gramática y vocabulario por debajo del nivel. Le ayudará repasar vocabulario a diario.',
-              'Pierde muchos puntos en esta parte. Necesita estudiar léxico y estructuras de forma constante.',
-              'Base gramatical todavía insuficiente. Hacer ejercicios cada semana y repasar sus errores es clave.',
+              'Pierde muchos puntos aquí. Necesita estudiar léxico y estructuras con constancia.',
+              'Base gramatical insuficiente. Son clave los ejercicios semanales y repasar errores.',
               'Es su parte pendiente, sobre todo los phrasal verbs y la formación de palabras.']),
     near:ONE(['Cerca del aprobado. Falla en combinaciones de palabras; repasarlas le dará el empujón.',
               'Le faltan pocos puntos. La gramática va bien; el vocabulario necesita refuerzo.',
@@ -353,9 +353,9 @@ const BANK = {
               'Una de sus mejores partes. ¡Enhorabuena!'])
   },
   writing:{
-    low: ONE(['Sus textos aún no llegan al nivel: poco desarrollo y bastantes errores. Debe escribir con más frecuencia.',
-              'Expresión escrita floja. Planificar antes de escribir y seguir los modelos de clase le ayudará.',
-              'Le cuesta cubrir toda la tarea y ordenar las ideas. Lo ideal sería un texto semanal corregido.',
+    low: ONE(['Sus textos aún no llegan al nivel: poco desarrollo y bastantes errores.',
+              'Expresión escrita floja. Planificar antes de escribir le ayudará.',
+              'Le cuesta cubrir la tarea y ordenar las ideas. Le iría bien un texto semanal.',
               'Writing por debajo del nivel. Necesita más vocabulario y estructuras.']),
     near:ONE(['Cerca del aprobado. Sus textos se entienden, pero le falta desarrollar cada idea.',
               'Le faltan pocos puntos. Más variedad de conectores y vocabulario le darían el aprobado.',
@@ -371,10 +371,10 @@ const BANK = {
               'Una de sus fortalezas. ¡Enhorabuena!'])
   },
   listening:{
-    low: ONE(['Le cuesta seguir los audios y pierde información clave. Escuchar inglés a diario le ayudará.',
+    low: ONE(['Le cuesta seguir los audios. Escuchar inglés a diario le ayudará.',
               'Comprensión auditiva baja. Podcasts o series en inglés serían un buen entrenamiento.',
               'Todavía insuficiente. Necesita practicar con regularidad con audios de examen.',
-              'Pierde el hilo en las grabaciones. Unos minutos diarios de escucha marcarán la diferencia.']),
+              'Pierde el hilo en las grabaciones. Escuchar unos minutos al día marcará la diferencia.']),
     near:ONE(['Cerca del aprobado. Capta la idea general, pero se le escapan detalles.',
               'Le faltan pocos puntos. Leer las preguntas antes de escuchar le ayudará mucho.',
               'A un paso del aprobado. Cae en algunas respuestas trampa.',

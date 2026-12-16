@@ -227,7 +227,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
   </div>
 </section>
 
-<footer>Alina Iuga · versión 16/12 · 12:35</footer>
+<footer>Alina Iuga · versión 16/12 · 13:55</footer>
 </div>
 
 <script id="core">
@@ -508,7 +508,7 @@ function applySingleWriting(list,map){
 function fileName(st, level, curso){
   const y=String(curso).match(/(\d{4})\D+(\d{2,4})/);
   const yy= y? y[1]+'-'+(y[2].length===2? y[1].slice(0,2)+y[2] : y[2]) : '2026-2027';
-  return 'Informe_Complementaria_'+LEVELS[level].file+'_'+yy+'_'+String(st.num).replace(/[^\w-]/g,'')+'.docx';
+  return 'Informe_Prime Cambridge_'+LEVELS[level].file+'_'+yy+'_'+String(st.num).replace(/[^\w-]/g,'')+'.docx';
 }
 
 

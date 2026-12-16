@@ -227,7 +227,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
   </div>
 </section>
 
-<footer>Alina Iuga · versión 15/12 · 19:10</footer>
+<footer>Alina Iuga · versión 16/12 · 12:35</footer>
 </div>
 
 <script id="core">
@@ -450,11 +450,11 @@ function evaluate(st, level, ctx={}){
     if(failNames.length){
       const L=list(failNames);
       recWhy=one('mej',['Debe reforzar '+L+'.','Prioridad: '+L+'.','Tiene que centrarse en '+L+'.','Le queda trabajo en '+L+'.']);
-      if(mean<P.total) recWhy+=' Además, necesita subir la media.';
+      
     } else {
       const w=done.slice().sort((a,b)=>(st.grades[a.k]/P[a.k])-(st.grades[b.k]/P[b.k]))[0].name;
       recWhy=one('mej',['Margen de mejora: '+w+'.','Para consolidar, conviene trabajar '+w+'.','Su punto a pulir es '+w+'.','Puede seguir mejorando en '+w+'.']);
-      if(mean<P.total+0.2) recWhy+=' Está justo en el límite: no debe bajar el ritmo.';
+      
     }
   }
   const recLabel='Aspectos a mejorar:';

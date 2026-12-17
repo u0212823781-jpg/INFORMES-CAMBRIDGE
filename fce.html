@@ -106,6 +106,12 @@ table.t tbody tr:hover{background:#FBFAF6}
 .list button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid #F0EEE8;background:#fff;padding:10px 12px;font:inherit;font-size:13.5px;cursor:pointer;text-align:left;gap:8px}
 .list button.on{background:var(--sage-l)}
 .list .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.missb{display:inline-block;background:#FFE3C2;color:#8A3B00;border:1.5px solid #F28C28;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:6px;white-space:normal}
+.list button.miss{background:#FFF4E8;border-left:5px solid #F28C28}
+.missbox{background:#FFF1E0;border:2px solid #F28C28;border-radius:10px;padding:12px 16px;margin:0 0 12px}
+.missbox .mh{font-size:16px;font-weight:800;color:#8A3B00;margin-bottom:6px}
+.missbox ul{margin:4px 0 6px 18px} .missbox li{margin:2px 0}
+.missbox .mf{font-size:13px;color:#6B4A2B}
 .dot.rec{background:var(--sage)} .dot.lim{background:var(--amber)} .dot.no{background:var(--red)}
 .pv-tools{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
 .pv-bg{background:#ECEAE4;border-radius:10px;padding:22px;overflow:auto}
@@ -227,7 +233,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
   </div>
 </section>
 
-<footer>Alina Iuga · versión 16/12 · 13:58</footer>
+<footer>Alina Iuga · versión 17/12 · 12:55</footer>
 </div>
 
 <script id="core">
@@ -244,6 +250,50 @@ const LEVELS = {
 };
 const REC_MIN = 6.2, LIMIT_MIN = 6.0;
 const INC_TEXT = 'No hizo esta prueba, así que no se puede valorar esta destreza.';
+const NF_TEXT  = 'No completó todas las partes de esta prueba, así que no se puede valorar esta destreza.';
+/* Partes de cada destreza según el formato oficial (etiquetas de la hoja MOCK: 1.1, 1.2… 2.1… 3.1/4.1…) */
+function partSkill(lab){
+  const [p,q]=lab.split('.').map(Number);
+  if(p===1){ if(!SKILLS.some(s=>s.k==='uoe')) return 'reading'; return (q>=2&&q<=4)?'uoe':'reading'; }
+  if(p===2) return 'writing';
+  return 'listening';
+}
+/* Lee la hoja MOCK y marca, por alumna, las destrezas sin hacer (INC) o a medias (NF) */
+function partsCheck(all){
+  const isLab=c=>/^\d\.\d$/.test(String(c).trim());
+  for(const o of all){
+    const hi=o.rr.slice(0,15).findIndex(r=>r.filter(isLab).length>=8);
+    if(hi<0) continue;
+    const cols=[]; o.rr[hi].forEach((c,j)=>{ if(isLab(c)) cols.push({j,lab:String(c).trim(),sk:partSkill(String(c).trim())}); });
+    const map={};
+    o.rr.slice(hi+1).forEach(r=>{
+      const n=String(r[0]??'').trim(); if(!/^\d+(\.0)?$/.test(n)) return;
+      const filled=x=>{ const v=String(x??'').trim(); return v!=='' && parseGrade(x)!=='INC'; };
+      if(!cols.some(c=>filled(r[c.j]))) return;            // alumna sin ninguna parte: no se toca
+      const res={};
+      SKILLS.forEach(s=>{
+        const mine=cols.filter(c=>c.sk===s.k); if(!mine.length) return;
+        const miss=mine.filter(c=>!filled(r[c.j])).map(c=>c.lab);
+        if(miss.length===mine.length) res[s.k]={st:'INC',miss};
+        else if(miss.length && s.k!=='writing') res[s.k]={st:'NF',miss};   // un solo writing es normal
+      });
+      map[String(parseInt(n))]=res;
+    });
+    return map;
+  }
+  return null;
+}
+function applyParts(list,map){
+  if(!map) return;
+  list.forEach(st=>{ const m=map[String(parseInt(st.num))]; if(!m) return;
+    st.missing={};
+    Object.entries(m).forEach(([k,v])=>{ st.grades[k]=v.st; st.missing[k]=v; });
+  });
+}
+function missTxt(st){
+  if(!st.missing) return '';
+  return SKILLS.filter(s=>st.missing[s.k]).map(s=>{const m=st.missing[s.k]; return m.st==='INC'? s.name+' sin hacer' : s.name+' sin terminar (falta '+m.miss.join(', ')+')';}).join(' · ');
+}
 
 const fmt = x => (Math.round(x*10+1e-9)/10).toFixed(1).replace('.',',');
 const r1  = x => Math.round(x*10+1e-9)/10;
@@ -422,6 +472,7 @@ function evaluate(st, level, ctx={}){
   const warnings=[];
   const done=SKILLS.filter(s=>typeof st.grades[s.k]==='number');
   const inc =SKILLS.filter(s=>st.grades[s.k]==='INC');
+  const nf  =SKILLS.filter(s=>st.grades[s.k]==='NF');
   SKILLS.filter(s=>st.grades[s.k]===null).forEach(s=>warnings.push(s.name+' sin nota'));
   SKILLS.filter(s=>st.grades[s.k]===0).forEach(s=>warnings.push(s.name+' tiene un 0: si no hizo la prueba, deja sus casillas vacías en el Excel'));
   const fails=done.filter(s=>st.grades[s.k]<P[s.k]);
@@ -438,9 +489,12 @@ function evaluate(st, level, ctx={}){
   const failNames=fails.map(s=>s.name);
   let rec, recWhy, recAlt=true, resText;
   const pl=(n,a,b)=>n.length>1?b:a;
-  if(inc.length){
-    rec='lim'; resText='PRUEBA NO REALIZADA'; recAlt=false;
-    recWhy='No realizó '+list(inc.map(s=>s.name))+'. Debe recuperar la práctica de '+pl(inc,'esa parte','esas partes')+'.';
+  if(inc.length||nf.length){
+    rec='lim'; resText=inc.length?'PRUEBA NO REALIZADA':'PRUEBA NO FINALIZADA'; recAlt=false;
+    const bits=[];
+    if(inc.length) bits.push('No realizó '+list(inc.map(s=>s.name))+'.');
+    if(nf.length) bits.push('No terminó '+list(nf.map(s=>s.name))+'.');
+    recWhy=bits.join(' ')+' Debe recuperar la práctica de '+pl(inc.concat(nf),'esa parte','esas partes')+'.';
     if(failNames.length) recWhy+=' Además, debe reforzar '+list(failNames)+'.';
   } else if(mean===null){
     rec='lim'; resText='—'; recAlt=false; recWhy='';
@@ -463,6 +517,7 @@ function evaluate(st, level, ctx={}){
   const blocks=SKILLS.map(s=>{
     const g=st.grades[s.k];
     if(g==='INC') return {key:s.k,head:s.name+': prueba no realizada.', text:INC_TEXT};
+    if(g==='NF')  return {key:s.k,head:s.name+': prueba no finalizada.', text:NF_TEXT};
     if(g===null)  return {key:s.k,head:s.name+': sin nota.', text:''};
     const passed=g>=P[s.k], b=BANK[s.k][band(g,P[s.k])];
     return {key:s.k,alt:true,head:s.name+': '+fmt(g)+(passed?' (aprobada).':' (suspensa; aprobado en '+fmt(P[s.k])+').'), text:two(s.k,b.d,b.a)};
@@ -566,7 +621,7 @@ function buildDocx(st, ev, cfg){
     bcell([new Paragraph({children:[T(name+':',{bold:true})]}), ...(pass!==null?[new Paragraph({children:[T('Aprobado: '+fmt(pass))]})]:[])],70),
     bcell([new Paragraph({alignment:AlignmentType.CENTER,children:[T(val)]})],30)
   ]});
-  const gtxt=g=> g==='INC'?'PRUEBA NO REALIZADA' : (g===null?'—':fmt(g));
+  const gtxt=g=> g==='INC'?'PRUEBA NO REALIZADA' : g==='NF'?'PRUEBA NO FINALIZADA' : (g===null?'—':fmt(g));
   const rows=[new TableRow({tableHeader:true,cantSplit:true,children:[hcell('DESTREZAS',70),hcell('NOTA',30)]})];
   SKILLS.forEach(s=>rows.push(sk(s.name,P[s.k],gtxt(st.grades[s.k]))));
   rows.push(sk('Resultado del simulacro',P.total,ev.totalText));
@@ -660,6 +715,7 @@ function readFile(f){
       }
       if(!rows) throw new Error('No encuentro la hoja RESUMEN (ni ninguna hoja con la columna “Reading Grade”). Comprueba que subes el Excel correcto y que no se han cambiado los títulos de las columnas.');
       const list=rowsToStudents(rows);
+      applyParts(list,partsCheck(all.filter(o=>o!==pick)));
       load(list);
     }catch(err){alert(err.message);}
   };
@@ -710,7 +766,7 @@ function renderGroup(){
     <div class="stat"><div class="v">${n}</div><div class="l">alumnas</div></div>
     <div class="stat"><div class="v">${gm===null?'—':fmt(gm)}</div><div class="l">media del grupo</div></div>
     <div class="stat rec"><div class="v">${c('rec')}</div><div class="l">aprobadas</div></div>
-    <div class="stat lim"><div class="v">${c('lim')}</div><div class="l">con pruebas no realizadas</div></div>
+    <div class="stat lim"><div class="v">${c('lim')}</div><div class="l">con pruebas sin hacer o sin terminar</div></div>
     <div class="stat no"><div class="v">${c('no')}</div><div class="l">suspensas</div></div>`;
   $('skills').innerHTML=SKILLS.map(s=>{
     const g=students.map(x=>x.grades[s.k]).filter(v=>typeof v==='number');
@@ -722,17 +778,19 @@ function renderGroup(){
   const al=[];evals.forEach((e,i)=>e.warnings.forEach(w=>al.push(`<li><b>${label(students[i])}:</b> ${w}</li>`)));
   const sw=students.filter(s=>s.singleWriting!==undefined);
   const swHtml=sw.length?`<div class="alerts" style="background:#F1F6FB;border-color:#DCE7F2"><b>Writing calculado sobre un solo writing (nota sobre 20 pasada a 10):</b><ul>${sw.map(s=>`<li><b>${label(s)}:</b> ${String(s.singleWriting).replace(".",",")}/20 → ${fmt(s.grades.writing)}</li>`).join('')}</ul></div>`:'';
-  $('alerts').innerHTML=(al.length?`<div class="alerts"><span class="warn">${W}<b>Revisa ${al.length===1?'esto':'estos avisos'}</b></span><ul>${al.join('')}</ul></div>`:'')+swHtml;
-  const cell=(g,p)=>g==='INC'?'<td class="g inc">NO REAL.</td>':g===null?'<td class="g inc">—</td>':`<td class="g ${g<p?'fail':''}">${fmt(g)}</td>`;
+  const ms=students.filter(s=>missTxt(s));
+  const msHtml=ms.length?`<div class="missbox"><div class="mh">⚠ ${ms.length===1?'1 alumna tiene':ms.length+' alumnas tienen'} pruebas sin hacer o sin terminar</div><ul>${ms.map(s=>`<li><b>${label(s)}:</b> ${missTxt(s)}</li>`).join('')}</ul><div class="mf">En su informe esas destrezas salen como PRUEBA NO REALIZADA (no hizo ninguna parte) o PRUEBA NO FINALIZADA (hizo solo algunas).</div></div>`:'';
+  $('alerts').innerHTML=msHtml+(al.length?`<div class="alerts"><span class="warn">${W}<b>Revisa ${al.length===1?'esto':'estos avisos'}</b></span><ul>${al.join('')}</ul></div>`:'')+swHtml;
+  const cell=(g,p)=>g==='INC'?'<td class="g inc">NO REAL.</td>':g==='NF'?'<td class="g inc">NO FINAL.</td>':g===null?'<td class="g inc">—</td>':`<td class="g ${g<p?'fail':''}">${fmt(g)}</td>`;
   const rl={rec:'Aprobado',lim:'No realizada',no:'Suspenso'};
   $('tbl').innerHTML=`<thead><tr><th>Alumna</th><th>Curso</th>${SKILLS.map(s=>`<th>${s.name}</th>`).join('')}<th>Media</th><th>Speaking</th><th>Asistencia</th><th>Actitud</th><th>Resultado</th><th></th></tr></thead><tbody>`+
-    students.map((s,i)=>{const e=evals[i];return `<tr data-i="${i}"><td><b>${label(s)}</b></td><td>${s.cls}</td>${SKILLS.map(k=>cell(s.grades[k.k],P[k.k])).join('')}
+    students.map((s,i)=>{const e=evals[i];return `<tr data-i="${i}"><td><b>${label(s)}</b>${s.missing&&missTxt(s)?' <span class="missb">⚠ '+missTxt(s)+'</span>':''}</td><td>${s.cls}</td>${SKILLS.map(k=>cell(s.grades[k.k],P[k.k])).join('')}
       <td class="g ${e.mean!==null&&e.mean<P.total?'fail':''}"><b>${e.mean===null?'—':fmt(e.mean)}</b></td><td>${s.speaking}</td><td>${e.att}</td><td>${s.classwork}</td>
-      <td><span class="pill ${e.rec}">${rl[e.rec]}</span></td><td>${e.warnings.length?`<span class="warn" title="${e.warnings.join(' · ')}">${W}</span>`:''}</td></tr>`;}).join('')+'</tbody>';
+      <td><span class="pill ${e.rec}">${e.totalText==='PRUEBA NO FINALIZADA'?'No finalizada':rl[e.rec]}</span></td><td>${e.warnings.length?`<span class="warn" title="${e.warnings.join(' · ')}">${W}</span>`:''}</td></tr>`;}).join('')+'</tbody>';
   $('tbl').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{cur=+tr.dataset.i;renderList();renderReport();$('s4').scrollIntoView({behavior:'smooth'});});
 }
 function renderList(){
-  $('list').innerHTML=students.map((s,i)=>`<button data-i="${i}" class="${i===cur?'on':''}"><span>${label(s)} <span class="note">${s.cls}</span></span><span class="dot ${evals[i].rec}"></span></button>`).join('');
+  $('list').innerHTML=students.map((s,i)=>`<button data-i="${i}" class="${i===cur?'on':''}${missTxt(s)?' miss':''}"><span>${label(s)} <span class="note">${s.cls}</span>${missTxt(s)?' <span class="missb">⚠ '+(SKILLS.filter(k=>s.missing[k.k]).map(k=>k.name).join(', '))+'</span>':''}</span><span class="dot ${evals[i].rec}"></span></button>`).join('');
   $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;renderList();renderReport();});
 }
 function valsFor(i){ const s=students[i], e=evals[i]; return {speaking:s.speaking||'',att:e.att||'',classwork:s.classwork||'',...((edits[i]||{}).vals||{})}; }
@@ -741,7 +799,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function renderReport(){
   const s=students[cur], e=evals[cur], P=LEVELS[cfg.level].pass;
   $('fname').textContent=fileName(s,cfg.level,cfg.curso);
-  const g=v=>v==='INC'?'PRUEBA NO REALIZADA':v===null?'—':fmt(v);
+  const g=v=>v==='INC'?'PRUEBA NO REALIZADA':v==='NF'?'PRUEBA NO FINALIZADA':v===null?'—':fmt(v);
   const row=(n,p,v)=>`<tr><td><b>${n}:</b>${p!==null?`<span class="ap">Aprobado: ${fmt(p)}</span>`:''}</td><td class="n">${v}</td></tr>`;
   $('a4').innerHTML=`
     <div class="band"><div class="lg">${cfg.logoUrl?`<img src="${cfg.logoUrl}" alt="">`:'SENARA'}</div>
@@ -774,7 +832,7 @@ $('print').onclick=()=>{ const t=document.title; document.title=fileName(student
 /* PDF de todas (imagen del informe, paginado sin cortar bloques) */
 function pdfPagesHTML(i){
   const s=students[i], e=evals[i], P=LEVELS[cfg.level].pass;
-  const g=v=>v==='INC'?'PRUEBA NO REALIZADA':v===null?'—':fmt(v);
+  const g=v=>v==='INC'?'PRUEBA NO REALIZADA':v==='NF'?'PRUEBA NO FINALIZADA':v===null?'—':fmt(v);
   const row=(n,p,v)=>`<tr><td><b>${n}:</b>${p!==null?`<span class="ap">Aprobado: ${fmt(p)}</span>`:''}</td><td class="n">${v}</td></tr>`;
   const top=`<div class="band"><div class="lg">${cfg.logoUrl?`<img src="${cfg.logoUrl}" alt="">`:'SENARA'}</div>
       <div class="tx">INFORME PRIME CAMBRIDGE<br><b>${LEVELS[cfg.level].header}</b><br>CURSO ${esc(cfg.curso)}</div>

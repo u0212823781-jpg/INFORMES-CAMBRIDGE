@@ -106,6 +106,7 @@ table.t tbody tr:hover{background:#FBFAF6}
 .list button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;border-bottom:1px solid #F0EEE8;background:#fff;padding:10px 12px;font:inherit;font-size:13.5px;cursor:pointer;text-align:left;gap:8px}
 .list button.on{background:var(--sage-l)}
 .list .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.a4 .rs{display:block;font-size:11px;margin-top:2px}
 .missb{display:inline-block;background:#FFE3C2;color:#8A3B00;border:1.5px solid #F28C28;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:6px;white-space:normal}
 .list button.miss{background:#FFF4E8;border-left:5px solid #F28C28}
 .missbox{background:#FFF1E0;border:2px solid #F28C28;border-radius:10px;padding:12px 16px;margin:0 0 12px}
@@ -233,7 +234,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
   </div>
 </section>
 
-<footer>Alina Iuga · versión 17/12 · 12:58</footer>
+<footer>Alina Iuga · versión 17/12 · 13:10</footer>
 </div>
 
 <script id="core">
@@ -506,10 +507,11 @@ function evaluate(st, level, ctx={}){
 
   /* resultado del simulacro (APROBADO / SUSPENSO) y aspectos a mejorar */
   const failNames=fails.map(s=>s.name);
-  let rec, recWhy, recAlt=true, resText;
+  let rec, recWhy, recAlt=true, resText, resSub='';
   const pl=(n,a,b)=>n.length>1?b:a;
   if(inc.length||nf.length){
-    rec='lim'; resText=inc.length?'PRUEBA NO REALIZADA':'PRUEBA NO FINALIZADA'; recAlt=false;
+    rec='lim'; resText='SIN CALIFICAR'; recAlt=false;
+    resSub=[...inc.map(s=>'Falta '+s.name),...nf.map(s=>s.name+' sin terminar')].join(' · ');
     const bits=[];
     if(inc.length) bits.push('No realizó '+list(inc.map(s=>s.name))+'.');
     if(nf.length) bits.push('No terminó '+list(nf.map(s=>s.name))+'.');
@@ -552,7 +554,7 @@ function evaluate(st, level, ctx={}){
   blocks.push({key:'mej',alt:recAlt,head:recLabel, text:recWhy, rec:true});
 
   return { mean, complete, fails:failNames, rec, warnings, blocks,
-    totalText: resText, att };
+    totalText: resText, totalSub: resSub, nfOnly: !inc.length&&nf.length>0, att };
 }
 
 /* Writing con un solo writing: mira 2.1 y 2.2 en la hoja de puntuaciones */
@@ -638,14 +640,14 @@ function buildDocx(st, ev, cfg){
   const hcell=(txt,w,al=AlignmentType.CENTER,kn=false)=>new TableCell({width:{size:w,type:WidthType.PERCENTAGE},shading:shade('595959'),verticalAlign:VerticalAlign.CENTER,margins:M,
     children:[new Paragraph({alignment:al,keepNext:kn,children:[T(txt,{bold:true,size:24,color:'FFFFFF'})]})]});
   const bcell=(kids,w)=>new TableCell({width:{size:w,type:WidthType.PERCENTAGE},shading:shade('F9F9F9'),verticalAlign:VerticalAlign.CENTER,margins:M,children:kids});
-  const sk=(name,pass,val)=>new TableRow({cantSplit:true,children:[
+  const sk=(name,pass,val,sub)=>new TableRow({cantSplit:true,children:[
     bcell([new Paragraph({children:[T(name+':',{bold:true})]}), ...(pass!==null?[new Paragraph({children:[T('Aprobado: '+fmt(pass))]})]:[])],70),
-    bcell([new Paragraph({alignment:AlignmentType.CENTER,children:[T(val)]})],30)
+    bcell([new Paragraph({alignment:AlignmentType.CENTER,children:[T(val,sub?{bold:true}:{})]}),...(sub?[new Paragraph({alignment:AlignmentType.CENTER,children:[T(sub,{size:18})]})]:[])],30)
   ]});
   const gtxt=g=> g==='INC'?'PRUEBA NO REALIZADA' : g==='NF'?'PRUEBA NO FINALIZADA' : (g===null?'—':fmt(g));
   const rows=[new TableRow({tableHeader:true,cantSplit:true,children:[hcell('DESTREZAS',70),hcell('NOTA',30)]})];
   SKILLS.forEach(s=>rows.push(sk(s.name,P[s.k],gtxt(st.grades[s.k]))));
-  rows.push(sk('Resultado del simulacro',P.total,ev.totalText));
+  rows.push(sk('Resultado del simulacro',P.total,ev.totalText,ev.totalSub));
   const V=ev.vals||{speaking:st.speaking||'',att:ev.att||'',classwork:st.classwork||''};
   rows.push(sk('Speaking',null,V.speaking));
   rows.push(new TableRow({cantSplit:true,children:[hcell('SEGUIMIENTO EN CLASE',70,AlignmentType.CENTER,true),hcell('VALORACIÓN',30,AlignmentType.CENTER,true)]}));
@@ -807,7 +809,7 @@ function renderGroup(){
   $('tbl').innerHTML=`<thead><tr><th>Alumna</th><th>Curso</th>${SKILLS.map(s=>`<th>${s.name}</th>`).join('')}<th>Media</th><th>Speaking</th><th>Asistencia</th><th>Actitud</th><th>Resultado</th><th></th></tr></thead><tbody>`+
     students.map((s,i)=>{const e=evals[i];return `<tr data-i="${i}"><td><b>${label(s)}</b>${s.missing&&missTxt(s)?' <span class="missb">⚠ '+missTxt(s)+'</span>':''}</td><td>${s.cls}</td>${SKILLS.map(k=>cell(s.grades[k.k],P[k.k])).join('')}
       <td class="g ${e.mean!==null&&e.mean<P.total?'fail':''}"><b>${e.mean===null?'—':fmt(e.mean)}</b></td><td>${s.speaking}</td><td>${e.att}</td><td>${s.classwork}</td>
-      <td><span class="pill ${e.rec}">${e.totalText==='PRUEBA NO FINALIZADA'?'No finalizado':rl[e.rec]}</span></td><td>${e.warnings.length?`<span class="warn" title="${e.warnings.join(' · ')}">${W}</span>`:''}</td></tr>`;}).join('')+'</tbody>';
+      <td><span class="pill ${e.rec}">${e.nfOnly?'No finalizado':rl[e.rec]}</span></td><td>${e.warnings.length?`<span class="warn" title="${e.warnings.join(' · ')}">${W}</span>`:''}</td></tr>`;}).join('')+'</tbody>';
   $('tbl').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{cur=+tr.dataset.i;renderList();renderReport();$('s4').scrollIntoView({behavior:'smooth'});});
 }
 function renderList(){
@@ -829,7 +831,7 @@ function renderReport(){
     <div class="data"><p><b>ALUMNA:</b> Nº ${esc(s.num)}</p><p><b>CURSO:</b> ${esc(s.cls)}</p><p><b>PROFESORA:</b> ${esc(cfg.teacher)}</p><p><b>SIMULACRO:</b> ${esc(cfg.sim)}</p></div>
     <table><thead><tr><th>DESTREZAS</th><th>NOTA</th></tr></thead><tbody>
       ${SKILLS.map(k=>row(k.name,P[k.k],g(s.grades[k.k]))).join('')}
-      ${row('Resultado del simulacro',P.total,e.totalText)}
+      ${row('Resultado del simulacro',P.total,e.totalSub?`<b>${e.totalText}</b><span class="rs">${esc(e.totalSub)}</span>`:e.totalText)}
       ${(()=>{const V=valsFor(cur), er=(n,k)=>`<tr><td><b>${n}:</b></td><td class="n"><div contenteditable="true" data-v="${k}">${esc(V[k])}</div></td></tr>`; return er('Speaking','speaking')+'<tr><th>SEGUIMIENTO EN CLASE</th><th>VALORACIÓN</th></tr>'+er('Asistencia','att')+er('Actitud y trabajo en clase','classwork');})()}
     </tbody></table>
     <div class="obs"><div class="oh">OBSERVACIONES:</div>
@@ -861,7 +863,7 @@ function pdfPagesHTML(i){
     <div class="data"><p><b>ALUMNA:</b> Nº ${esc(s.num)}</p><p><b>CURSO:</b> ${esc(s.cls)}</p><p><b>PROFESORA:</b> ${esc(cfg.teacher)}</p><p><b>SIMULACRO:</b> ${esc(cfg.sim)}</p></div>
     <table><thead><tr><th>DESTREZAS</th><th>NOTA</th></tr></thead><tbody>
       ${SKILLS.map(k=>row(k.name,P[k.k],g(s.grades[k.k]))).join('')}
-      ${row('Resultado del simulacro',P.total,e.totalText)}
+      ${row('Resultado del simulacro',P.total,e.totalSub?`<b>${e.totalText}</b><span class="rs">${esc(e.totalSub)}</span>`:e.totalText)}
       ${(()=>{const V=valsFor(i); return row('Speaking',null,esc(V.speaking))+'<tr><th>SEGUIMIENTO EN CLASE</th><th>VALORACIÓN</th></tr>'+row('Asistencia',null,esc(V.att))+row('Actitud y trabajo en clase',null,esc(V.classwork));})()}
     </tbody></table>`;
   const rows=blocksFor(i).map(b=>`<div class="ob" style="padding-right:12px"><div><b>${esc(b.head)}</b></div>${b.text?`<div>${esc(b.text)}</div>`:''}</div>`);

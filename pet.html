@@ -132,7 +132,7 @@ table.t tbody tr:hover{background:#FBFAF6}
 .a4 td .ap{display:block;font-size:13px}
 .a4 .obs{margin-top:18px}
 .a4 .oh{background:#595959;color:#fff;font-weight:700;font-size:16px;padding:7px 10px;border:1px solid #000;break-after:avoid;page-break-after:avoid}
-.a4 .ob{background:#F9F9F9;border:1px solid #000;border-top-color:#BFBFBF;border-bottom-color:#BFBFBF;margin-top:-1px;padding:7px 12px;text-align:justify;position:relative;break-inside:avoid;page-break-inside:avoid}
+.a4 .ob{background:#F9F9F9;border:1px solid #000;border-top-color:#F9F9F9;border-bottom-color:#F9F9F9;margin-top:-1px;padding:5px 12px;text-align:justify;position:relative;break-inside:avoid;page-break-inside:avoid}
 .a4 .ob:last-of-type{border-bottom-color:#000}
 .a4 .ob{padding-right:34px}
 .a4 .shuf{position:absolute;top:6px;right:6px;width:24px;height:24px;border:1px solid #CCC;border-radius:6px;background:#fff;cursor:pointer;font-size:14px;line-height:1;color:#555;font-family:Inter,sans-serif}
@@ -234,7 +234,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
   </div>
 </section>
 
-<footer>Alina Iuga · versión 17/12 · 13:20</footer>
+<footer>Alina Iuga · versión 17/12 · 18:15</footer>
 </div>
 
 <script id="core">
@@ -383,98 +383,98 @@ function rowsToStudents(rows){
   return out;
 }
 
-/* Comentarios por destreza y banda: 4 versiones breves por caso (se reparten entre alumnas; ↻ cambia la versión) */
+/* Comentarios por destreza y banda — VERSIÓN B: 4 versiones breves por caso */
 const ONE=a=>({d:a,a:['']});
 const BANK = {
   reading:{
-    low: ONE(['La lectura es su punto débil: falla en sentido general y detalles. Debe leer a diario.',
-              'Comprensión lectora insuficiente. Le vendría bien leer textos cortos cada día.',
-              'Se pierde en los textos y falla preguntas clave. Necesita práctica semanal.',
-              'Resultado bajo en Reading. Leer más en inglés fuera del aula marcará la diferencia.']),
-    near:ONE(['Muy cerca del aprobado. Entiende lo esencial, pero falla en los detalles.',
-              'Le faltan pocos puntos. Leer cada opción con más atención le dará el aprobado.',
-              'A un paso del aprobado. Debe justificar cada respuesta con lo que dice el texto.',
-              'Rozando el aprobado. Con algo más de práctica y mejor control del tiempo lo conseguirá.']),
-    pass:ONE(['Lee con buen criterio. Seguir practicando le dará más agilidad.',
-              'Comprende los textos con claridad. Puede pulir las preguntas de opinión.',
-              'Resultado positivo y fiable. Conviene mantener el hábito de lectura.',
-              'Lectura correcta y segura. Practicar con tiempo limitado afianzará la nota.']),
-    high:ONE(['Reading sobresaliente: entiende los textos a fondo, matices incluidos.',
-              'Resultado brillante en lectura. Es una de sus fortalezas.',
-              'Lee con gran facilidad y precisión. ¡Enhorabuena!',
-              'Excelente comprensión lectora. Solo tiene que mantener el nivel.'])
+    low: ONE(['Tiene dificultades para comprender los textos. Leer en inglés con frecuencia le ayudará.',
+              'Le cuesta extraer la información de los textos. Necesita más práctica de lectura.',
+              'Su comprensión lectora está por debajo del nivel. Conviene leer un poco cada día.',
+              'Los textos le resultan complicados. Practicar con lecturas graduadas le vendrá bien.']),
+    near:ONE(['Le falta poco para aprobar. Debe leer con más calma las preguntas de detalle.',
+              'Está muy cerca. Con más atención a las opciones de respuesta lo logrará.',
+              'Rozando el aprobado. Le conviene volver al texto para comprobar cada respuesta.',
+              'A punto de aprobar. Gestionar mejor el tiempo le dará los puntos que faltan.']),
+    pass:ONE(['Comprende bien los textos. Puede ganar rapidez con práctica regular.',
+              'Buen nivel de lectura. Le queda afinar las preguntas de inferencia.',
+              'Lee con seguridad. Seguir leyendo en inglés consolidará su nivel.',
+              'Resultado sólido en lectura. Va por buen camino.']),
+    high:ONE(['Muy buen nivel de lectura: comprende incluso los matices.',
+              'Destaca en Reading. Lee con soltura y precisión.',
+              'Comprensión lectora excelente. ¡Muy bien!',
+              'Es uno de sus puntos fuertes. ¡Enhorabuena!'])
   },
   uoe:{
-    low: ONE(['Gramática y vocabulario por debajo del nivel. Le ayudará repasar vocabulario a diario.',
-              'Pierde muchos puntos aquí. Necesita estudiar léxico y estructuras con constancia.',
-              'Base gramatical insuficiente. Son clave los ejercicios semanales y repasar errores.',
-              'Es su parte pendiente, sobre todo los phrasal verbs y la formación de palabras.']),
-    near:ONE(['Cerca del aprobado. Falla en combinaciones de palabras; repasarlas le dará el empujón.',
-              'Le faltan pocos puntos. La gramática va bien; el vocabulario necesita refuerzo.',
-              'A poca distancia del aprobado. Las transformaciones de frases son su punto flojo.',
-              'Le falta muy poco. Repasar prefijos, sufijos y expresiones fijas marcará la diferencia.']),
-    pass:ONE(['Maneja bien la gramática. Ampliar vocabulario le permitirá subir.',
-              'Buen nivel de gramática y léxico. Puede afinar las transformaciones de frases.',
-              'Resultado sólido. Conviene seguir sumando phrasal verbs a su repertorio.',
-              'Parte correcta y fiable. A mantener con práctica regular.']),
-    high:ONE(['Excelente, casi sin errores.',
-              'Domina la gramática y el vocabulario del nivel. ¡Muy bien!',
-              'Resultado sobresaliente: precisión y vocabulario amplio.',
-              'Una de sus mejores partes. ¡Enhorabuena!'])
+    low: ONE(['Le faltan recursos de gramática y vocabulario. Debe repasarlos con constancia.',
+              'Comete bastantes errores de gramática y léxico. Necesita estudiar de forma regular.',
+              'Esta parte le resulta difícil. Repasar estructuras y vocabulario es prioritario.',
+              'Necesita reforzar sobre todo el vocabulario y la formación de palabras.']),
+    near:ONE(['Le falta poco para aprobar. Ampliar vocabulario le dará el empujón.',
+              'Está muy cerca. Repasar las colocaciones le ayudará a subir.',
+              'Rozando el aprobado. Las transformaciones de frases son lo que más le cuesta.',
+              'A punto de aprobar. Le conviene repasar prefijos y sufijos.']),
+    pass:ONE(['Maneja bien la gramática del nivel. Puede seguir ampliando vocabulario.',
+              'Buen dominio de estructuras y léxico.',
+              'Resultado sólido. Aprender más phrasal verbs le hará subir aún más.',
+              'Nivel adecuado en gramática y vocabulario. ¡Sigue así!']),
+    high:ONE(['Gramática y vocabulario muy precisos.',
+              'Destaca en esta parte: domina las estructuras del nivel.',
+              'Resultado excelente, con un vocabulario muy amplio.',
+              'Es uno de sus puntos fuertes. ¡Enhorabuena!'])
   },
   writing:{
-    low: ONE(['Sus textos aún no llegan al nivel: poco desarrollo y bastantes errores.',
-              'Expresión escrita floja. Planificar antes de escribir le ayudará.',
-              'Le cuesta cubrir la tarea y ordenar las ideas. Le iría bien un texto semanal.',
-              'Writing por debajo del nivel. Necesita más vocabulario y estructuras.']),
-    near:ONE(['Cerca del aprobado. Sus textos se entienden, pero le falta desarrollar cada idea.',
-              'Le faltan pocos puntos. Más variedad de conectores y vocabulario le darían el aprobado.',
-              'A un paso del aprobado. Revisar el texto al final evitaría errores que le restan.',
-              'Rozando el aprobado. Debe ajustar el registro al tipo de texto.']),
-    pass:ONE(['Escribe con orden y claridad. Puede enriquecer el vocabulario.',
-              'Textos completos y bien estructurados.',
-              'Resultado positivo. Usar estructuras más complejas le subiría la nota.',
-              'Escribe de forma correcta y adecuada a la tarea. ¡A seguir así!']),
-    high:ONE(['Writing excelente: claro, rico y preciso.',
-              'Escribe con gran soltura y un registro muy adecuado.',
-              'Textos sobresalientes, bien organizados y variados.',
-              'Una de sus fortalezas. ¡Enhorabuena!'])
+    low: ONE(['Sus textos necesitan más desarrollo y corrección. Debe practicar la escritura con regularidad.',
+              'Le cuesta organizar las ideas por escrito. Hacer un esquema antes de escribir le ayudará.',
+              'Comete errores que dificultan la comprensión. Necesita escribir y revisar más a menudo.',
+              'Sus textos se quedan cortos para el nivel. Debe ampliar vocabulario y estructuras.']),
+    near:ONE(['Le falta poco para aprobar. Debe desarrollar más sus ideas.',
+              'Está muy cerca. Usar conectores variados mejorará sus textos.',
+              'Rozando el aprobado. Una revisión final evitaría errores sencillos.',
+              'A punto de aprobar. Debe cuidar el registro según el tipo de texto.']),
+    pass:ONE(['Escribe con claridad y buena organización.',
+              'Sus textos cumplen bien la tarea. Puede enriquecer el vocabulario.',
+              'Buen nivel de escritura. Estructuras más complejas le darían más nota.',
+              'Textos correctos y bien organizados. ¡Sigue así!']),
+    high:ONE(['Escribe muy bien: textos ricos, claros y precisos.',
+              'Destaca en Writing por su soltura y su registro.',
+              'Textos excelentes, muy bien estructurados.',
+              'Es uno de sus puntos fuertes. ¡Enhorabuena!'])
   },
   listening:{
-    low: ONE(['Le cuesta seguir los audios. Escuchar inglés a diario le ayudará.',
-              'Comprensión auditiva baja. Podcasts o series en inglés serían un buen entrenamiento.',
-              'Todavía insuficiente. Necesita practicar con regularidad con audios de examen.',
-              'Pierde el hilo en las grabaciones. Escuchar unos minutos al día marcará la diferencia.']),
-    near:ONE(['Cerca del aprobado. Capta la idea general, pero se le escapan detalles.',
-              'Le faltan pocos puntos. Leer las preguntas antes de escuchar le ayudará mucho.',
-              'A un paso del aprobado. Cae en algunas respuestas trampa.',
-              'Rozando el aprobado. Escuchar más inglés fuera de clase le dará agilidad.']),
-    pass:ONE(['Entiende bien los audios. Puede afinar los detalles.',
-              'Buen resultado, con pocos fallos.',
-              'Comprensión auditiva fiable. Escuchar acentos variados la reforzará.',
-              'Resultado positivo. A mantener con práctica habitual.']),
-    high:ONE(['Listening excelente: lo entiende prácticamente todo.',
-              'Comprensión auditiva sobresaliente.',
-              'Sigue los audios con total soltura. ¡Muy bien!',
-              'Una de sus fortalezas. ¡Enhorabuena!'])
+    low: ONE(['Le cuesta seguir las grabaciones. Escuchar inglés a diario le ayudará.',
+              'Pierde información importante en los audios. Necesita más práctica de escucha.',
+              'Su comprensión auditiva está por debajo del nivel. Los podcasts en inglés son una buena ayuda.',
+              'Los audios le resultan difíciles. Practicar a menudo marcará la diferencia.']),
+    near:ONE(['Le falta poco para aprobar. Debe prestar más atención a los detalles.',
+              'Está muy cerca. Leer las preguntas antes de escuchar le ayudará.',
+              'Rozando el aprobado. A veces cae en las respuestas trampa.',
+              'A punto de aprobar. Escuchar más inglés fuera de clase le dará el empujón.']),
+    pass:ONE(['Entiende bien las grabaciones. Puede afinar los detalles.',
+              'Buen nivel de comprensión auditiva.',
+              'Sigue bien los audios. Escuchar distintos acentos le ayudará a mejorar.',
+              'Resultado sólido en Listening. ¡Sigue así!']),
+    high:ONE(['Comprende los audios con gran facilidad.',
+              'Destaca en Listening: apenas comete errores.',
+              'Comprensión auditiva excelente. ¡Muy bien!',
+              'Es uno de sus puntos fuertes. ¡Enhorabuena!'])
   }
 };
 const SPEAK = {
-  'BAJO':ONE(['Le cuesta mucho expresarse. Debe hablar en inglés siempre que pueda.','Respuestas muy breves y con poca seguridad. Necesita más práctica oral.','Expresión oral por debajo del nivel. Ensayar en voz alta le ayudará.','Se bloquea al hablar. Preparar vocabulario de temas habituales le dará confianza.']),
-  'BAJO-MEDIO':ONE(['Se comunica, pero de forma breve. Debe alargar sus respuestas con ejemplos.','Se hace entender con esfuerzo. Participar más en clase le dará fluidez.','Responde lo justo. Necesita desarrollar más sus ideas.','Le falta soltura. Practicar las tareas de examen le ayudará.']),
-  'MEDIO':ONE(['Se comunica correctamente. Puede ganar fluidez.','Nivel adecuado. Ampliar vocabulario enriquecería sus respuestas.','Habla con corrección. Debe interactuar más con su pareja.','Nivel oral correcto, con margen para ganar fluidez.']),
-  'MEDIO-ALTO':ONE(['Habla con fluidez y buen vocabulario.','Se expresa con soltura.','Se comunica con seguridad e interactúa bien.','Expresión oral sólida y natural.']),
-  'ALTO':ONE(['Muy buen nivel: fluido y preciso.','Se expresa con mucha soltura y vocabulario variado.','Nivel oral alto. ¡Muy bien!','Habla con naturalidad y seguridad.']),
-  'MUY ALTO':ONE(['Excelente, por encima del nivel exigido.','Se expresa con gran fluidez y riqueza.','Nivel oral sobresaliente. ¡Enhorabuena!','Habla con total naturalidad y precisión.'])
+  'BAJO':ONE(['Le cuesta comunicarse oralmente. Debe aprovechar cada ocasión para hablar en inglés.','Habla poco y con inseguridad. Necesita practicar la expresión oral.','Su nivel oral está por debajo de lo esperado. Practicar en voz alta le ayudará.','Le falta confianza al hablar. Preparar vocabulario de temas frecuentes le dará seguridad.']),
+  'BAJO-MEDIO':ONE(['Se comunica, pero con respuestas cortas. Debe desarrollarlas más.','Se hace entender, aunque con esfuerzo. Hablar más en clase le dará fluidez.','Sus respuestas son algo breves. Debe dar más detalles y ejemplos.','Le falta fluidez. Practicar las tareas del examen le ayudará.']),
+  'MEDIO':ONE(['Se comunica de forma adecuada. Puede ganar fluidez.','Nivel oral correcto. Un vocabulario más amplio enriquecería sus respuestas.','Habla con corrección. Le conviene interactuar más con su compañera.','Expresión oral adecuada, con margen de mejora.']),
+  'MEDIO-ALTO':ONE(['Se expresa con fluidez y buen vocabulario.','Habla con soltura y seguridad.','Buen nivel oral; interactúa con naturalidad.','Expresión oral fluida y bien organizada.']),
+  'ALTO':ONE(['Habla con mucha fluidez y precisión.','Muy buen nivel oral, con vocabulario variado.','Se expresa con gran seguridad. ¡Muy bien!','Comunicación oral natural y eficaz.']),
+  'MUY ALTO':ONE(['Nivel oral excelente, por encima de lo exigido.','Se expresa con total soltura y riqueza.','Expresión oral sobresaliente. ¡Enhorabuena!','Habla con gran naturalidad y precisión.'])
 };
 const ATT = {
-  'REGULARMENTE':['constante',['No falta a clase.','Asiste con regularidad.','Viene a todas las clases.','Su asistencia favorece su preparación.']],
-  'NO SIEMPRE':['irregular',['Debe venir a todas las clases.','Falta con frecuencia y pierde práctica.','Su asistencia debe mejorar.','Las faltas afectan a su preparación.']]
+  'REGULARMENTE':['constante',['Viene a clase con regularidad.','Asiste siempre a clase.','Su asistencia es muy buena.','Es constante en su asistencia.']],
+  'NO SIEMPRE':['irregular',['Debe asistir a todas las clases.','Sus faltas de asistencia le restan práctica.','Necesita mejorar su asistencia.','Faltar a clase está afectando a su preparación.']]
 };
 const CW = {
-  'REGULAR':['regular',['Debe implicarse más y ser constante con las tareas.','Le falta constancia en el trabajo.','Necesita mejorar su actitud en clase.','Debe trabajar con más regularidad.']],
-  'BUENA':['buena',['Buena actitud y buen trabajo.','Trabaja bien y cumple con las tareas.','Muestra interés y participa.','Actitud positiva en clase.']],
-  'MUY BUENA':['muy buena',['Actitud excelente: constante y participativa.','Muy trabajadora e implicada.','Participa activamente y trabaja con constancia.','Actitud ejemplar.']]
+  'REGULAR':['regular',['Necesita implicarse más en clase.','Debe ser más constante con las tareas.','Su actitud en clase tiene que mejorar.','Le falta regularidad en el trabajo.']],
+  'BUENA':['buena',['Trabaja bien en clase.','Muestra buena actitud y cumple con las tareas.','Participa y muestra interés.','Tiene una actitud positiva.']],
+  'MUY BUENA':['muy buena',['Su actitud es excelente: trabaja con constancia.','Muy implicada y trabajadora.','Participa activamente y con interés.','Tiene una actitud ejemplar en clase.']]
 };
 const REC_TXT=['Su media ({m}) y sus resultados por destreza indican que puede presentarse al examen oficial con buenas perspectivas, siempre que mantenga el ritmo de trabajo.','Con una media de {m}, está preparada para presentarse al examen oficial con buenas perspectivas si sigue trabajando como hasta ahora.','Sus resultados (media de {m}) muestran un nivel adecuado para presentarse al examen oficial con buenas perspectivas, siempre que no baje el ritmo.'];
 const NO_END=['Le recomendamos seguir preparándose y valorar la convocatoria más adelante.','Con más preparación podrá presentarse en una convocatoria posterior.','Es preferible que siga trabajando y se presente cuando tenga todas las destrezas consolidadas.'];
@@ -658,11 +658,13 @@ function buildDocx(st, ev, cfg){
 
   /* observaciones */
   const orows=[new TableRow({cantSplit:true,children:[hcell('OBSERVACIONES:',100,AlignmentType.LEFT,true)]})];
-  ev.blocks.forEach(b=>{
-    const kids=[new Paragraph({alignment:AlignmentType.JUSTIFIED,children:[T(b.head,{bold:true})]})];
-    if(b.text) kids.push(new Paragraph({alignment:AlignmentType.JUSTIFIED,children:[T(b.text)]}));
-    orows.push(new TableRow({cantSplit:true,children:[bcell(kids,100)]}));
+  const okids=[];
+  ev.blocks.forEach((b,i)=>{
+    const last=i===ev.blocks.length-1;
+    okids.push(new Paragraph({alignment:AlignmentType.JUSTIFIED,keepNext:!!b.text,spacing:{before:0,after:b.text||last?0:140},children:[T(b.head,{bold:true})]}));
+    if(b.text) okids.push(new Paragraph({alignment:AlignmentType.JUSTIFIED,spacing:{before:0,after:last?0:140},children:[T(b.text)]}));
   });
+  orows.push(new TableRow({cantSplit:false,children:[bcell(okids,100)]}));
   const obs=new Table({width:{size:100,type:WidthType.PERCENTAGE},borders:{top:blk,bottom:blk,left:blk,right:blk,insideHorizontal:gry,insideVertical:none},rows:orows});
 
   return new Document({

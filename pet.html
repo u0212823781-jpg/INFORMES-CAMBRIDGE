@@ -233,7 +233,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
   </div>
 </section>
 
-<footer>Alina Iuga · versión 17/12 · 13:05</footer>
+<footer>Alina Iuga · versión 17/12 · 12:58</footer>
 </div>
 
 <script id="core">
@@ -803,11 +803,11 @@ function renderGroup(){
   const msHtml=ms.length?`<div class="missbox"><div class="mh">⚠ ${ms.length===1?'1 alumna tiene':ms.length+' alumnas tienen'} pruebas sin hacer o sin terminar</div><ul>${ms.map(s=>`<li><b>${label(s)}:</b> ${missTxt(s)}</li>`).join('')}</ul><div class="mf">En su informe esas destrezas salen como PRUEBA NO REALIZADA (no hizo ninguna parte) o PRUEBA NO FINALIZADA (hizo solo algunas).</div></div>`:'';
   $('alerts').innerHTML=msHtml+(al.length?`<div class="alerts"><span class="warn">${W}<b>Revisa ${al.length===1?'esto':'estos avisos'}</b></span><ul>${al.join('')}</ul></div>`:'')+swHtml;
   const cell=(g,p)=>g==='INC'?'<td class="g inc">NO REAL.</td>':g==='NF'?'<td class="g inc">NO FINAL.</td>':g===null?'<td class="g inc">—</td>':`<td class="g ${g<p?'fail':''}">${fmt(g)}</td>`;
-  const rl={rec:'Aprobado',lim:'No realizada',no:'Suspenso'};
+  const rl={rec:'Aprobado',lim:'No realizado',no:'Suspenso'};
   $('tbl').innerHTML=`<thead><tr><th>Alumna</th><th>Curso</th>${SKILLS.map(s=>`<th>${s.name}</th>`).join('')}<th>Media</th><th>Speaking</th><th>Asistencia</th><th>Actitud</th><th>Resultado</th><th></th></tr></thead><tbody>`+
     students.map((s,i)=>{const e=evals[i];return `<tr data-i="${i}"><td><b>${label(s)}</b>${s.missing&&missTxt(s)?' <span class="missb">⚠ '+missTxt(s)+'</span>':''}</td><td>${s.cls}</td>${SKILLS.map(k=>cell(s.grades[k.k],P[k.k])).join('')}
       <td class="g ${e.mean!==null&&e.mean<P.total?'fail':''}"><b>${e.mean===null?'—':fmt(e.mean)}</b></td><td>${s.speaking}</td><td>${e.att}</td><td>${s.classwork}</td>
-      <td><span class="pill ${e.rec}">${e.totalText==='PRUEBA NO FINALIZADA'?'No finalizada':rl[e.rec]}</span></td><td>${e.warnings.length?`<span class="warn" title="${e.warnings.join(' · ')}">${W}</span>`:''}</td></tr>`;}).join('')+'</tbody>';
+      <td><span class="pill ${e.rec}">${e.totalText==='PRUEBA NO FINALIZADA'?'No finalizado':rl[e.rec]}</span></td><td>${e.warnings.length?`<span class="warn" title="${e.warnings.join(' · ')}">${W}</span>`:''}</td></tr>`;}).join('')+'</tbody>';
   $('tbl').querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>{cur=+tr.dataset.i;renderList();renderReport();$('s4').scrollIntoView({behavior:'smooth'});});
 }
 function renderList(){

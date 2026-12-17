@@ -233,7 +233,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:34px}
   </div>
 </section>
 
-<footer>Alina Iuga · versión 17/12 · 12:55</footer>
+<footer>Alina Iuga · versión 17/12 · 13:05</footer>
 </div>
 
 <script id="core">
@@ -250,6 +250,23 @@ const LEVELS = {
 };
 const REC_MIN = 6.2, LIMIT_MIN = 6.0;
 const INC_TEXT = 'No hizo esta prueba, así que no se puede valorar esta destreza.';
+/* OBSERVACIONES EXTRA del Excel: cada comentario va a su apartado, redactado para las familias */
+function extraParts(txt){
+  const out={att:[],cw:[],neg:false}; if(!txt) return out;
+  const add=(k,t,pos)=>{ if(!pos&&k==='cw') out.neg=true; if(!out[k].includes(t)) out[k].push(t); };
+  String(txt).split(/[,;\n.]+|\s+y\s+(?=no\b|llega|responde|contesta|habla|usa|falta)/i).map(x=>x.trim()).filter(Boolean).forEach(p=>{
+    const n=p.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    if(/(responde|contesta).*mal|mal.*(responde|contesta)|falta.*respeto|maleducad|insolente/.test(n)) add('cw','Su trato con la profesora no es adecuado; debe mejorar su comportamiento en clase.');
+    else if(/tarde|puntual|retras/.test(n)) add('att','Llega tarde a clase con frecuencia; debe ser más puntual.');
+    else if(/falta|no viene|ausen/.test(n)) add('att','Falta a clase con frecuencia, lo que afecta a su preparación.');
+    else if(/no aprovecha/.test(n)) add('cw','No aprovecha el tiempo de clase como debería.');
+    else if(/no trabaja|no hace (los |las )?(deberes|tareas)|no entrega/.test(n)) add('cw','No realiza el trabajo que se le pide.');
+    else if(/habla|molesta|distrae|interrump/.test(n)) add('cw','Se distrae y habla en clase; debe prestar más atención.');
+    else if(/movil/.test(n)) add('cw','Usa el móvil en clase; debe evitarlo.');
+    else add('cw',p.charAt(0).toUpperCase()+p.slice(1)+'.',true);
+  });
+  return out;
+}
 const NF_TEXT  = 'No completó todas las partes de esta prueba, así que no se puede valorar esta destreza.';
 /* Partes de cada destreza según el formato oficial (etiquetas de la hoja MOCK: 1.1, 1.2… 2.1… 3.1/4.1…) */
 function partSkill(lab){
@@ -320,7 +337,8 @@ function mapHeaders(h){
     const s=String(raw||'').toLowerCase().trim();
     if(!s) return;
     const set=(k)=>{ if(idx[k]===undefined) idx[k]=i; };
-    if(/classwork|attitude|actitud|trabajo/.test(s)) set('classwork');
+    if(/obs?e?rv|extra/.test(s)) set('extra');
+    else if(/classwork|attitude|actitud|trabajo/.test(s)) set('classwork');
     else if(/attendance|asistencia/.test(s)) set('attendance');
     else if(/speaking/.test(s)) set('speaking');
     else if(/reading/.test(s)) set('reading');
@@ -355,7 +373,8 @@ function rowsToStudents(rows){
       excelTotal: parseGrade(g('total')),
       speaking: normWord(g('speaking')),
       attendance: normWord(g('attendance')),
-      classwork: normWord(g('classwork'))
+      classwork: normWord(g('classwork')),
+      extra: String(g('extra')||'').trim()
     });
   });
   // destreza vacía en una alumna que sí tiene otras notas = prueba no realizada
@@ -524,10 +543,12 @@ function evaluate(st, level, ctx={}){
   });
   if(st.speaking){ const sp=SPEAK[st.speaking]; blocks.push({key:'speaking',alt:!!sp,head:'Speaking: '+st.speaking.toLowerCase()+'.', text:sp?two('speaking',sp.d,sp.a):''}); }
   else blocks.push({key:'speaking',head:'Speaking:',text:''});
-  if(att){ const a=ATT[att]; blocks.push({key:'att',alt:!!a,head:'Asistencia: '+(a?a[0]:att.toLowerCase())+'.', text:a?one('att',a[1]):''}); }
-  else blocks.push({key:'att',head:'Asistencia:',text:''});
-  if(st.classwork){ const c=CW[st.classwork]; blocks.push({key:'cw',alt:!!c,head:'Actitud y trabajo en clase: '+(c?c[0]:st.classwork.toLowerCase())+'.', text:c?one('cw',c[1]):''}); }
-  else blocks.push({key:'cw',head:'Actitud y trabajo en clase:',text:''});
+  const ex=extraParts(st.extra);
+  if(att){ const a=ATT[att]; blocks.push({key:'att',alt:!!a&&!ex.att.length,head:'Asistencia: '+(a?a[0]:att.toLowerCase())+'.', text:ex.att.length?ex.att.join(' '):(a?one('att',a[1]):'')}); }
+  else blocks.push({key:'att',head:'Asistencia:',text:ex.att.join(' ')});
+  if(st.classwork){ const c=CW[st.classwork]; blocks.push({key:'cw',alt:!!c&&!ex.cw.length,head:'Actitud y trabajo en clase: '+(c?c[0]:st.classwork.toLowerCase())+'.', text:ex.cw.length?ex.cw.join(' '):(c?one('cw',c[1]):'')}); }
+  else blocks.push({key:'cw',head:'Actitud y trabajo en clase:',text:ex.cw.join(' ')});
+  if(ex.neg && /BUENA/.test(st.classwork||'')) warnings.push('Tiene observaciones extra sobre su actitud, pero en Actitud pone “'+st.classwork+'”: revisa que coincidan');
   blocks.push({key:'mej',alt:recAlt,head:recLabel, text:recWhy, rec:true});
 
   return { mean, complete, fails:failNames, rec, warnings, blocks,
